@@ -1,0 +1,58 @@
+<!-- Carrito (app/views/site2/cart.html.erb) para la SIMULACIÓN: misma estructura
+     y clases que la vista real; los productos los pinta simulacion.js. -->
+<div class="container-xxl pt-5 pb-12">
+  <div class="row">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb" style="--bs-breadcrumb-font-size:1rem;--bs-breadcrumb-margin-bottom: 1rem;">
+        <li class="breadcrumb-item"><a href="/">Inicio</a></li>
+        <li class="breadcrumb-item"><a href="/productos">Productos</a></li>
+        <li class="breadcrumb-item active" aria-current="page"><a href="#">Carrito</a></li>
+      </ol>
+    </nav>
+  </div>
+  <div class="row">
+    <div class="col-12">
+      <div id="sim-envio-gratis" class="free-shipping-progress rounded p-3 mb-4 bg-light d-none"></div>
+      <div class="d-flex justify-content-between align-items-center mb-10">
+        <h2 class="fw-bold">Carrito</h2>
+      </div>
+    </div>
+    <div class="col-12 px-md-10">
+      <div id="sim-lleno" class="d-none">
+        <div class="cart-grid">
+          <div class="cart-header d-none d-md-grid">
+            <div class="cart-header__check">
+              <div class="form-check px-0">
+                <input type="checkbox" class="form-check-input mx-0 fs-2xl" id="sel-all">
+              </div>
+            </div>
+            <div class="cart-header__image">
+              <label class="form-check-label lh-lg" for="sel-all">Producto</label>
+            </div>
+            <div class="cart-header__price text-center">Precio</div>
+            <div class="cart-header__quantity text-center">Cantidad</div>
+            <div class="cart-header__total text-center">Total</div>
+          </div>
+          <div id="sim-items" style="display: contents"></div>
+        </div>
+      </div>
+      <div id="sim-vacio" class="empty-cart w-100 text-center d-none">
+        <h4 class="my-3">El carrito de compras está vacío</h4>
+        <a href="/" class="btn btn-primary">Ver productos</a>
+      </div>
+    </div>
+    <div id="sim-totales" class="col-md-4 offset-md-8 total d-none">
+      <div class="align-self-start border rounded-xl border-gray-f0 p-8">
+        <div class="d-flex justify-content-between fw-bold fs-xl mb-6">
+          <span class="text-muted">Subtotal</span>
+          <span class="subtotal">-</span>
+        </div>
+        <div class="d-flex justify-content-between fw-bold fs-xl mb-6">
+          <span class="">Total</span>
+          <span class="prodTotal">-</span>
+        </div>
+        <a href="/checkout" class="btn btn-primary btn-lg rounded-lg w-100 py-4">Continuar compra</a>
+      </div>
+    </div>
+  </div>
+</div>

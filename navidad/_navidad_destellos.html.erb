@@ -1,0 +1,35 @@
+<%# Va al final de las páginas navideñas (home y confirmación de pedido). %>
+<%# Destellos dorados: al scrollear caen desde arriba (hasta 40 a la vez,
+    tandas de 3 cada ~110 ms). Nada si el usuario pidió menos movimiento. %>
+<script>
+  (function () {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var vivos = 0, ultimo = 0, MAX = 40;
+    function destello() {
+      if (vivos >= MAX) return;
+      var d = document.createElement('span');
+      var t = 3 + Math.random() * 7;
+      var arranque = (document.querySelector('nav.navbar.sticky-top') || {}).offsetHeight || 0;
+      d.className = 'navidad-destello';
+      d.style.left = (Math.random() * 100) + '%'   // % y no vw: funciona igual con la home al 75%;
+      d.style.top = (arranque + Math.random() * 160) + 'px';
+      d.style.setProperty('--t', t + 'px');
+      d.style.setProperty('--dur', (3.5 + Math.random() * 2.5) + 's');
+      d.style.setProperty('--dx', (Math.random() * 60 - 30) + 'px');
+      d.style.setProperty('--dy', (320 + Math.random() * 380) + 'px');
+      vivos++;
+      d.addEventListener('animationend', function () { d.remove(); vivos--; });
+      document.body.appendChild(d);
+    }
+    window.addEventListener('scroll', function () {
+      var ahora = Date.now();
+      if (ahora - ultimo < 110) return;
+      ultimo = ahora;
+      destello(); destello(); destello();
+    }, { passive: true });
+    // en la confirmación de pedido, una lluvia corta al entrar (festejo)
+    if (document.body.classList.contains('navidad-gracias')) {
+      for (var i = 0; i < 18; i++) setTimeout(destello, i * 140);
+    }
+  })();
+</script>

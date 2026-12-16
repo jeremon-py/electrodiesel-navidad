@@ -1,0 +1,40 @@
+<%#
+  Cierre de la home: saludo con pesebre paraguayo + pasto pegado abajo.
+  Para el dev: render como último elemento de site2/index.html.erb
+  (queda al final de <main>, justo antes del footer). El div del pasto
+  tiene que ser el último hijo de <main> para que el sticky frene en el footer.
+%>
+<section class="navidad-pesebre" aria-labelledby="navidad-pesebre-titulo">
+  <div class="container-xxl">
+    <img class="navidad-pesebre__estrella" src="/navidad/img/fotos/estrella-belen.webp" width="320" height="361" alt="" aria-hidden="true" loading="lazy">
+    <p class="navidad-pesebre__kicker">Navidad 2026</p>
+    <h2 class="navidad-pesebre__titulo" id="navidad-pesebre-titulo">¡Felices Fiestas!</h2>
+    <p class="navidad-pesebre__texto">Que lo encuentre rodeado de seres queridos y la mesa llena de alegría.<br>Gracias por recorrer el 2026 con Electro Diesel, esperamos que siga siendo parte de nuestro 2027.</p>
+  </div>
+  <img class="navidad-pesebre__escena" src="/navidad/img/fotos/pesebre.webp" width="1800" height="825" loading="lazy"
+       alt="Pesebre paraguayo con la Sagrada Familia en figuras de barro, flor de coco, frutas de estación y un cántaro">
+</section>
+<div class="navidad-pasto" aria-hidden="true"></div>
+
+<%# Carrusel de categorías: en escritorio 7 esferas en vez de 9, así las flechas
+    ocupan los costados. En la implementación conviene cambiarlo directo en el
+    atributo breakpoints del <swiper-container> de categorías:
+    {"800":{"slidesPerView":5},"1000":{"slidesPerView":7}} %>
+<script>
+  (function () {
+    var el = document.querySelector('swiper-container.categories-carousel');
+    if (!el) return;
+    var bp = { 800: { slidesPerView: 5 }, 1000: { slidesPerView: 7 } };
+    el.setAttribute('breakpoints', JSON.stringify(bp));
+    function aplicar() {
+      if (!el.swiper) return false;
+      el.swiper.params.breakpoints = bp;
+      el.swiper.currentBreakpoint = null;
+      el.swiper.setBreakpoint();
+      el.swiper.update();
+      return true;
+    }
+    if (!aplicar()) window.addEventListener('load', aplicar);
+  })();
+</script>
+

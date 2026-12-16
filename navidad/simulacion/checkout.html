@@ -1,0 +1,245 @@
+<!-- Checkout (app/views/site2/checkout.html.erb) para la SIMULACIÓN, con un
+     cliente de EJEMPLO precargado. Mismas clases y pasos que la vista real
+     (facturación → envío → pago); los pasos los maneja simulacion.js en vez
+     de Vue, y "Finalizar compra" no manda nada: va a /gracias. -->
+<style>
+  .progress-checkout-container { height: 10px; position: relative; }
+  .progress-checkout-bar { width: 0%; background-color: #C4161C; height: inherit; transition: width 0.5s ease; }
+  .progress-checkout-markers-container { position: absolute; top: calc(50% - 14px); z-index: 1; width: 100%; }
+  .progress-checkout-marker { width: 28px; height: 28px; background-color: white; border-radius: 50%; color: #C4161C; border: 2px solid #C4161C; line-height: 25px; }
+  .progress-checkout-marker.hecho { background-color: #C4161C; color: #fff; }
+  .progress-checkout-marker.hecho span:nth-child(2) { color: #212529; }
+  .marker-2, .marker-3, .marker-4 { cursor: pointer; }
+  @media (max-width: 768px) {
+    .progress-checkout-marker span:nth-child(2) { display: none; }
+    .progress-checkout-marker.active span:nth-child(2) { display: inline; }
+  }
+  .sim-mapa { height: 190px; border-radius: .5rem; background: #e9eef2 repeating-linear-gradient(45deg, #e3e9ee 0 12px, #edf1f4 12px 24px); display: flex; align-items: center; justify-content: center; color: #6c757d; font-weight: 600; gap: .5rem; }
+  .sim-mapa i { color: #C4161C; font-size: 1.6rem; }
+  .sim-oculto { display: none !important; }
+  .sim-qr { width: 160px; height: 160px; margin: 0 auto; border: 2px dashed #ced4da; border-radius: .5rem; display: flex; align-items: center; justify-content: center; color: #6c757d; font-weight: 600; }
+</style>
+<div class="container-xxl">
+  <div id="checkout-progress-bar" class="d-flex justify-content-between pt-5 mt-5" style="height: 80px;">
+    <div class="rounded w-100 progress-checkout-container" style="background-color: #F2C9CA;">
+      <div class="progress-checkout-bar rounded" role="progressbar"></div>
+      <div class="d-flex justify-content-between progress-checkout-markers-container">
+        <div class="text-center position-relative progress-checkout-marker marker-1 hecho">
+          <span>1</span>
+          <span class="position-absolute fw-bold" style="top: 26px; width: 100px;">Carrito de compras</span>
+        </div>
+        <div class="text-center d-flex justify-content-center position-relative progress-checkout-marker marker-2" data-ir-paso="1">
+          <span>2</span>
+          <span class="position-absolute fw-bold" style="top: 26px; width: 100px;">Datos de facturación</span>
+        </div>
+        <div class="text-center d-flex justify-content-center position-relative progress-checkout-marker marker-3" data-ir-paso="2">
+          <span>3</span>
+          <span class="position-absolute fw-bold" style="top: 26px; width: 100px;">Datos de envío</span>
+        </div>
+        <div class="text-center d-flex justify-content-center position-relative progress-checkout-marker marker-4" data-ir-paso="3">
+          <span>4</span>
+          <span class="position-absolute fw-bold" style="top: 26px; width: 100px;">Datos de pago</span>
+        </div>
+        <div class="text-center d-flex position-relative progress-checkout-marker marker-5">
+          <span class="flex-grow-1 text-center">5</span>
+          <span class="position-absolute fw-bold" style="top: 26px; right: 0; width: 100px;">Finalizar</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="app-checkout">
+  <div class="container-xxl pt-10 pb-12">
+    <div>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb" style="--bs-breadcrumb-font-size:1rem;--bs-breadcrumb-margin-bottom: 1rem;">
+          <li class="breadcrumb-item"><a href="/">Inicio</a></li>
+          <li class="breadcrumb-item active" aria-current="page"><a href="/carrito">Carrito</a></li>
+          <li class="breadcrumb-item active" aria-current="page"><a href="#">Datos de facturación</a></li>
+        </ol>
+      </nav>
+    </div>
+    <form onsubmit="return false" novalidate>
+      <div class="row align-items-start">
+        <div class="col-md-8">
+          <div class="w-100">
+            <div class="px-3 py-0 bg-white rounded">
+
+              <!-- Paso 1: facturación -->
+              <div class="bg-white px-6 pt-6 container" data-paso="1">
+                <div class="row pb-6 border-gray-f0" id="billing-info">
+                  <h5 class="fw-bold mb-6">Datos de facturación</h5>
+                  <div class="col-md-6">
+                    <div class="mb-3">
+                      <label class="form-label fs-xl fw-bold" for="order_billing_dni">RUC</label>
+                      <input class="form-control form-control-lg" id="order_billing_dni" placeholder="Ingresá tu RUC" value="80012345-6" required>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="mb-3">
+                      <label class="form-label fs-xl fw-bold" for="order_billing_fullname">Razón Social</label>
+                      <input class="form-control form-control-lg" id="order_billing_fullname" placeholder="Ingresá tu Razón Social" value="Cliente de Ejemplo S.A." required>
+                    </div>
+                  </div>
+                </div>
+                <div class="row border-bottom pb-6 border-gray-f0">
+                  <div class="col-md-6">
+                    <div class="mb-3">
+                      <label class="form-label fs-xl fw-bold" for="order_email">Email</label>
+                      <input type="email" class="form-control form-control-lg" id="order_email" placeholder="Ingresá tu Email" value="cliente.ejemplo@correo.com" required>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="mb-3">
+                      <label class="form-label fs-xl fw-bold" for="order_phone_number">Teléfono</label>
+                      <input class="form-control form-control-lg" id="order_phone_number" placeholder="Ingresá tu N° de Teléfono" value="0981 123 456" required>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Paso 2: envío -->
+              <div class="bg-white px-6 py-3" data-paso="2" style="display:none">
+                <h5 class="fw-bold mt-5">Método de envío</h5>
+                <div class="d-flex gap-4 mb-3">
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="sim_envio" id="envio_delivery" value="delivery" checked>
+                    <label class="form-check-label" for="envio_delivery">Envío</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="sim_envio" id="envio_retiro" value="retiro">
+                    <label class="form-check-label" for="envio_retiro">Pasar a retirar</label>
+                  </div>
+                </div>
+                <div class="metodo_envio">
+                  <div id="pickup-container" style="display:none">
+                    <div class="mb-3">
+                      <label class="form-label" for="location_id">Elige la sucursal</label>
+                      <select class="form-select" id="location_id">
+                        <option value="1">Casa Central (ejemplo)</option>
+                        <option value="2">Sucursal San Lorenzo (ejemplo)</option>
+                      </select>
+                    </div>
+                    <div class="row row-cols-1 mb-3 lugar_retiro location">
+                      <div data-suc="1"><div class="border rounded p-3"><strong>Casa Central</strong><br>Avda. Eusebio Ayala 3781 c/ Emilio Recalde, Asunción</div></div>
+                      <div data-suc="2" class="d-none"><div class="border rounded p-3"><strong>Sucursal San Lorenzo</strong><br>Dirección de ejemplo, San Lorenzo</div></div>
+                    </div>
+                  </div>
+                  <div id="delivery-container">
+                    <div class="row" id="address-info">
+                      <div class="col-12">
+                        <div class="mb-3">
+                          <label class="form-label" for="order_main_street">Dirección</label>
+                          <input class="form-control" id="order_main_street" value="Avda. Mcal. López 1234 c/ Washington" required>
+                        </div>
+                      </div>
+                      <div class="col-md-12">
+                        <div class="mb-3">
+                          <label class="form-label" for="order_code">Ciudad</label>
+                          <select class="form-select" id="order_code">
+                            <option selected>Asunción</option>
+                            <option>Fernando de la Mora</option>
+                            <option>Lambaré</option>
+                            <option>Luque</option>
+                            <option>San Lorenzo</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div class="col-md-12 mb-3">
+                        <div class="sim-mapa"><i class="bi bi-geo-alt-fill"></i> Mapa de la dirección (en la tienda es interactivo)</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label" for="order_observation">Observación</label>
+                  <textarea class="form-control" id="order_observation" rows="3">Portón negro, tocar timbre.</textarea>
+                </div>
+              </div>
+
+              <!-- Paso 3: pago -->
+              <div class="bg-white px-6 py-3" data-paso="3" style="display:none">
+                <h5 class="fw-bold mt-5">Seleccione el método de pago</h5>
+                <div class="alert alert-info" role="alert">
+                  Antes de abonar, aguarde el mensaje para confirmar la aplicación correcta de los productos seleccionados
+                </div>
+                <div class="space-y-2">
+                  <div class="d-flex flex-column gap-3 mb-3">
+                    <div class="form-check"><input class="form-check-input" type="radio" name="sim_pago" id="pago_TB" value="TB" data-nombre="Transferencia o depósito bancario"><label class="form-check-label" for="pago_TB">Transferencia o depósito bancario</label></div>
+                    <div class="form-check"><input class="form-check-input" type="radio" name="sim_pago" id="pago_QR" value="QR" data-nombre="QR"><label class="form-check-label" for="pago_QR">QR</label></div>
+                    <div class="form-check"><input class="form-check-input" type="radio" name="sim_pago" id="pago_PE" value="PE" data-nombre="Pago en salon"><label class="form-check-label" for="pago_PE">Pago en salon (Efectivo, QR, TC/TD y transferencia)</label></div>
+                    <div class="form-check"><input class="form-check-input" type="radio" name="sim_pago" id="pago_TC" value="TC" data-nombre="Tarjeta de Crédito" checked><label class="form-check-label" for="pago_TC">Tarjeta de débito/crédito</label></div>
+                  </div>
+                  <div class="metodo_pago">
+                    <div data-id="TB" style="display:none">
+                      <p>IMPORTANTE: Indicar el número de pedido en el concepto de su transferencia.<br><br>Datos para depósito o transferencia</p>
+                      <div class="mb-3 text-muted">(En la tienda acá aparecen el titular, el RUC y las cuentas bancarias de la empresa.)</div>
+                    </div>
+                    <div data-id="QR" style="display:none">
+                      <p>Realizá el pago escaneando el QR desde tu app de ente bancario preferido. Una vez realizado el pago, enviar una FOTO o CAPTURA DE PANTALLA del comprobante por WhatsApp.</p>
+                      <div class="sim-qr">QR de ejemplo</div>
+                    </div>
+                    <div data-id="PE" style="display:none"></div>
+                    <div data-id="TC" style="display:none">
+                      <div class="alert alert-light border" role="note">En la tienda, al finalizar se abre el formulario seguro de Bancard para pagar con la tarjeta. En esta simulación se pasa directo a la confirmación.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+          <div class="d-block d-md-none mt-3">
+            <button type="button" class="btn btn-primary btn-lg rounded-lg w-100 py-4 sim-siguiente">Siguiente</button>
+          </div>
+        </div>
+        <div class="col-md-4 mt-4 mt-md-0">
+          <div class="align-self-start border rounded border-gray-f0 p-8 checkout-sticky bg-white">
+            <div class="d-flex justify-content-between fw-bold fs-xl mb-6">
+              <span class="text-muted">Subtotal</span>
+              <span id="subtotal">-</span>
+            </div>
+            <div class="d-flex justify-content-between fw-bold fs-xl mb-8">
+              <span class="text-muted">Descuento</span>
+              <span id="giftcard_disc">Gs 0</span>
+            </div>
+            <div class="d-flex justify-content-between fw-bold fs-xl mb-8">
+              <span class="text-muted">Descuento Tarjeta</span>
+              <span id="card_discount">Gs 0</span>
+            </div>
+            <div class="d-flex justify-content-between fw-bold fs-xl mb-8" id="sim-delivery-fila">
+              <span class="text-muted position-relative">Delivery <span class="free-tag d-none" id="sim-gratis">GRATIS</span></span>
+              <span id="delivery_cost">Gs 0</span>
+            </div>
+            <div class="col-12 mt-2" id="gift_card">
+              <div class="form-group mb-3">
+                <div class="input-group mb-3">
+                  <input type="text" placeholder="giftcard" class="form-control checkout-input btn-border">
+                  <div class="input-group-append">
+                    <button type="button" class="btn btn-border btn-primary" id="get_giftcard"><i class="bi bi-plus"></i></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="d-flex justify-content-between fw-bold fs-xl mb-6">
+              <span class="">Total</span>
+              <span class="total" id="total">-</span>
+            </div>
+            <div class="policies-container">
+              <div class="mb-3 px-1 form-check">
+                <input class="form-check-input" type="checkbox" id="accept_shipping_policy">
+                <label class="form-check-label" for="accept_shipping_policy">Acepto las <a class="text-decoration-underline" href="https://www.electrodiesel.com.py/politica-de-envio" target="_blank">política de envíos</a></label>
+              </div>
+              <div class="mb-3 form-check important-checkbox">
+                <input class="form-check-input" type="checkbox" id="has_read_devolution">
+                <label class="form-check-label" for="has_read_devolution">Acepto las <a class="text-decoration-underline" href="https://www.electrodiesel.com.py/politica-devolucion" target="_blank">políticas de devolución</a></label>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-lg rounded-lg w-100 py-4 sim-siguiente d-none d-md-block">Siguiente</button>
+            <button type="submit" id="sim-finalizar" class="btn btn-primary btn-lg rounded-lg w-100 py-4 sim-oculto">Finalizar compra</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

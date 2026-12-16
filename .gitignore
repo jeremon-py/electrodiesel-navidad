@@ -1,0 +1,9 @@
+node_modules/
+# carpeta que arma herramientas/armar-vercel.mjs (y el vínculo con Vercel)
+electrodiesel-navidad/
+.vercel/
+# imágenes pesadas de origen y pruebas descartadas (quedan solo en local)
+recursos/originales/
+recursos/ronda*/
+recursos/pixabay/
+recursos/descartadas/
